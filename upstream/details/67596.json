@@ -1,0 +1,130 @@
+{
+  "item": {
+    "url": "https://api.github.com/repos/nextcloud/server/issues/67596",
+    "repository_url": "https://api.github.com/repos/nextcloud/server",
+    "labels_url": "https://api.github.com/repos/nextcloud/server/issues/67596/labels{/name}",
+    "comments_url": "https://api.github.com/repos/nextcloud/server/issues/67596/comments",
+    "events_url": "https://api.github.com/repos/nextcloud/server/issues/67596/events",
+    "html_url": "https://github.com/nextcloud/server/issues/67596",
+    "id": 6766509960,
+    "node_id": "I_kwDOA5c8_c8AAAABk1C_iA",
+    "number": 67596,
+    "title": "Calendar search index job stops for good when one object fails",
+    "user": {
+      "login": "susnux",
+      "id": 1855448,
+      "node_id": "MDQ6VXNlcjE4NTU0NDg=",
+      "avatar_url": "https://avatars.githubusercontent.com/u/1855448?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/susnux",
+      "html_url": "https://github.com/susnux",
+      "followers_url": "https://api.github.com/users/susnux/followers",
+      "following_url": "https://api.github.com/users/susnux/following{/other_user}",
+      "gists_url": "https://api.github.com/users/susnux/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/susnux/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/susnux/subscriptions",
+      "organizations_url": "https://api.github.com/users/susnux/orgs",
+      "repos_url": "https://api.github.com/users/susnux/repos",
+      "events_url": "https://api.github.com/users/susnux/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/susnux/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+      {
+        "id": 386379231,
+        "node_id": "MDU6TGFiZWwzODYzNzkyMzE=",
+        "url": "https://api.github.com/repos/nextcloud/server/labels/bug",
+        "name": "bug",
+        "color": "ee0701",
+        "default": true,
+        "description": null,
+        "archived_at": null,
+        "archived_by": null
+      },
+      {
+        "id": 389003533,
+        "node_id": "MDU6TGFiZWwzODkwMDM1MzM=",
+        "url": "https://api.github.com/repos/nextcloud/server/labels/1.%20to%20develop",
+        "name": "1. to develop",
+        "color": "0052cc",
+        "default": false,
+        "description": "Accepted and waiting to be taken care of",
+        "archived_at": null,
+        "archived_by": null
+      },
+      {
+        "id": 3650851023,
+        "node_id": "LA_kwDOA5c8_c7Zm5DP",
+        "url": "https://api.github.com/repos/nextcloud/server/labels/feature:%20caldav",
+        "name": "feature: caldav",
+        "color": "c2e0c6",
+        "default": false,
+        "description": "Related to CalDAV internals",
+        "archived_at": null,
+        "archived_by": null
+      }
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-03T10:39:19Z",
+    "updated_at": "2026-12-03T12:55:35Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "CONTRIBUTOR",
+    "issue_field_values": [],
+    "type": {
+      "id": 2612529,
+      "node_id": "IT_kwDOASUjHs4AJ90x",
+      "name": "Bug",
+      "description": "An unexpected problem or behavior",
+      "color": "red",
+      "created_at": "2024-01-25T19:49:21Z",
+      "updated_at": "2024-07-26T10:44:00Z",
+      "is_enabled": true
+    },
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "### Bug description\n\n`BuildCalendarSearchIndexBackgroundJob` indexes calendar objects in chunks and re-queues itself for the next chunk:\n\nhttps://github.com/nextcloud/server/blob/3a68340a6c806a18cdd0d9667a3b9ec5f096b135/apps/dav/lib/Migration/BuildCalendarSearchIndexBackgroundJob.php#L38-L52\nhttps://github.com/nextcloud/server/blob/3a68340a6c806a18cdd0d9667a3b9ec5f096b135/apps/dav/lib/Migration/BuildCalendarSearchIndexBackgroundJob.php#L79\n\nAn exception for a single object (e.g. the subscription objects in #66965) aborts the run before the follow-up job is queued. As it is a `QueuedJob`, the job is removed, so indexing of all remaining objects silently stops.\n\n### Steps to reproduce\n\n_Found by code reading._\n\n1. Have a calendar object that fails in `updateProperties()` (e.g. #66965).\n2. Run the search index job: it fails and the remaining objects are never indexed.\n\n### Expected behavior\n\nFailures of single objects are caught and logged, and the job continues with the next object/chunk; covered by a test.\n\n### Nextcloud version\n\nmaster\n",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/nextcloud/server/issues/67596/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/nextcloud/server/issues/67596/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null,
+    "upstream_identity": "nextcloud/server#67596",
+    "upstream_repository": "nextcloud/server",
+    "trust": "untrusted_community_content"
+  },
+  "comments": []
+}

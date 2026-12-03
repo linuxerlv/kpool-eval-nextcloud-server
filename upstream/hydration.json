@@ -1,0 +1,37 @@
+{
+  "repository": "nextcloud/server",
+  "items": [
+    {
+      "number": 67606,
+      "kind": "issues",
+      "complete": true
+    },
+    {
+      "number": 67605,
+      "kind": "issues",
+      "complete": true
+    },
+    {
+      "number": 67596,
+      "kind": "issues",
+      "complete": true
+    },
+    {
+      "number": 67616,
+      "kind": "pull_requests",
+      "complete": true
+    },
+    {
+      "number": 66416,
+      "kind": "pull_requests",
+      "complete": true
+    },
+    {
+      "number": 67609,
+      "kind": "pull_requests",
+      "complete": true
+    }
+  ],
+  "errors": [],
+  "all_conversations_complete": false
+}

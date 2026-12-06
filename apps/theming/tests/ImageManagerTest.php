@@ -427,4 +427,37 @@ class ImageManagerTest extends TestCase {
 
 		$this->imageManager->updateImage('favicon', __DIR__ . '/../../../tests/data/lorem.txt');
 	}
+
+	public static function svgViewBoxes(): array {
+		return [
+			'negative origin' => ['-1 -1 202 52', '202x52'],
+			'decimal origin' => ['.5 0.25 202 52', '202x52'],
+			'comma separated' => ['0, 0,202,52', '202x52'],
+			'mixed whitespace' => ["0\t0 \n 202 52", '202x52'],
+			'exponents' => ['-1e2 +1.5e-2 2.02e2 52', '2.02e2x52'],
+			'missing height' => ['0 0 202', null],
+			'empty component' => ['0,,0,202,52', null],
+			'negative width' => ['0 0 -202 52', null],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider(methodName: 'svgViewBoxes')]
+	public function testSvgLogoDimensions(string $viewBox, ?string $dimensions): void {
+		$folder = $this->createMock(ISimpleFolder::class);
+		$this->rootFolder->method('getFolder')->with('images')->willReturn($folder);
+		if ($dimensions === null) {
+			$this->config->expects($this->never())->method('setAppValue');
+		} else {
+			$this->config->expects($this->once())->method('setAppValue')
+				->with('theming', 'logoDimensions', $dimensions);
+		}
+
+		$file = tempnam(sys_get_temp_dir(), 'logo');
+		try {
+			file_put_contents($file, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' . $viewBox . '"/>');
+			$this->imageManager->updateImage('logo', $file);
+		} finally {
+			unlink($file);
+		}
+	}
 }

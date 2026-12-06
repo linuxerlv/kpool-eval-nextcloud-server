@@ -94,6 +94,10 @@ class TestController extends Controller {
 	public function execNullableBackedEnum(?TestStringBackedEnum $enum = null) {
 		return [$enum];
 	}
+
+	public function execSortDirections(?\SortDirection $first = null, \SortDirection $second = \SortDirection::Ascending): JSONResponse {
+		return new JSONResponse([$first?->name, $second->name]);
+	}
 }
 
 /**
@@ -428,6 +432,28 @@ class DispatcherTest extends \Test\TestCase {
 		$response = $this->dispatcher->dispatch($controller, 'execNullableBackedEnum');
 
 		$this->assertEquals('[null]', $response[3]);
+	}
+
+	public static function sortDirectionDataProvider(): array {
+		return [
+			'defaults' => [[], [null, 'Ascending']],
+			'case-insensitive directions' => [['first' => 'asc', 'second' => 'dEsC'], ['Ascending', 'Descending']],
+			'invalid string' => [['first' => 'invalid'], null],
+			'invalid array' => [['second' => ['desc']], null],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('sortDirectionDataProvider')]
+	public function testControllerSortDirections(array $params, ?array $expected): void {
+		$this->request->method('getParam')->willReturnCallback(static fn ($name, $default) => $params[$name] ?? $default);
+		$controller = new TestController('app', $this->request);
+		$this->reflector->reflect($controller, 'execSortDirections');
+		if ($expected === null) {
+			$this->expectException(InvalidEnumParameterException::class);
+		}
+
+		$response = self::invokePrivate($this->dispatcher, 'executeController', [$controller, 'execSortDirections']);
+		$this->assertSame($expected, $response->getData());
 	}
 
 	public function testControllerParametersInjectedDefaultOverwritten(): void {

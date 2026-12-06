@@ -171,12 +171,12 @@ class Dispatcher {
 			} elseif ($value !== null && $type !== null && !($value instanceof $type) && enum_exists($type) && is_a($type, \BackedEnum::class, true)) {
 				$value = $this->resolveBackedEnumValue($param, $type, $value);
 			} elseif (is_a($type, \SortDirection::class, true)) {
-				if (strtolower($value) === 'asc') {
-					$value = \SortDirection::Ascending;
-				} elseif (strtolower($value) === 'desc') {
-					$value = \SortDirection::Descending;
-				} else {
-					throw new InvalidEnumParameterException($param, get_debug_type($value), \SortDirection::class);
+				if ($value !== null && !($value instanceof \SortDirection)) {
+					$value = match (is_string($value) ? strtolower($value) : null) {
+						'asc' => \SortDirection::Ascending,
+						'desc' => \SortDirection::Descending,
+						default => throw new InvalidEnumParameterException($param, get_debug_type($value), \SortDirection::class),
+					};
 				}
 			} elseif (is_a($type, IUser::class, true)) {
 				// Inject current user

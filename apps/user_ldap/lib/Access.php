@@ -8,7 +8,6 @@
 
 namespace OCA\User_LDAP;
 
-use DomainException;
 use OC\Hooks\PublicEmitter;
 use OC\ServerNotAvailableException;
 use OCA\User_LDAP\Exceptions\ConstraintViolationException;
@@ -1490,15 +1489,10 @@ class Access extends LDAPUtility {
 	 * string into single words
 	 *
 	 * @param string $search the search term
-	 * @param string[]|null|'' $searchAttributes needs to have at least two attributes,
-	 *                                           otherwise it does not make sense :)
+	 * @param string[] $searchAttributes
 	 * @return string the final filter part to use in LDAP searches
-	 * @throws DomainException
 	 */
-	private function getAdvancedFilterPartForSearch(string $search, $searchAttributes): string {
-		if (!is_array($searchAttributes) || count($searchAttributes) < 2) {
-			throw new DomainException('searchAttributes must be an array with at least two string');
-		}
+	private function getAdvancedFilterPartForSearch(string $search, array $searchAttributes): string {
 		$searchWords = explode(' ', trim($search));
 		$wordFilters = [];
 		foreach ($searchWords as $word) {
@@ -1524,15 +1518,6 @@ class Access extends LDAPUtility {
 	 */
 	private function getFilterPartForSearch(string $search, $searchAttributes, string $fallbackAttribute): string {
 		$filter = [];
-		$haveMultiSearchAttributes = (is_array($searchAttributes) && count($searchAttributes) > 0);
-		if ($haveMultiSearchAttributes && str_contains(trim($search), ' ')) {
-			try {
-				return $this->getAdvancedFilterPartForSearch($search, $searchAttributes);
-			} catch (DomainException $e) {
-				// Creating advanced filter for search failed, falling back to simple method. Edge case, but valid.
-			}
-		}
-
 		$originalSearch = $search;
 		$search = $this->prepareSearchTerm($search);
 		if (!is_array($searchAttributes) || count($searchAttributes) === 0) {
@@ -1556,7 +1541,12 @@ class Access extends LDAPUtility {
 		if (count($filter) === 1) {
 			return '(' . $filter[0] . ')';
 		}
-		return $this->combineFilterWithOr($filter);
+		$wholeTermFilter = $this->combineFilterWithOr($filter);
+		if (is_array($searchAttributes) && count($searchAttributes) >= 2 && str_contains(trim($originalSearch), ' ')) {
+			// Match a name in one attribute, or words spread across different attributes.
+			return $this->combineFilterWithOr([$wholeTermFilter, $this->getAdvancedFilterPartForSearch($originalSearch, $searchAttributes)]);
+		}
+		return $wholeTermFilter;
 	}
 
 	/**

@@ -575,6 +575,50 @@ class AccessTest extends TestCase {
 		$this->assertSame($expected, $result);
 	}
 
+	public static function multiWordSearchPolicies(): array {
+		return [
+			'prefix' => [true, false, 'John D*', 'John*', 'D*'],
+			'contains' => [true, true, '*John D*', '*John*', '*D*'],
+			'exact' => [false, true, 'John D', 'John', 'D'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider(methodName: 'multiWordSearchPolicies')]
+	public function testMultiWordSearch(bool $enumerate, bool $prefixWildcard, string $phrase, string $first, string $last): void {
+		$this->connection->method('__get')->willReturnMap([
+			['ldapAttributesForUserSearch', ['displayName', 'uid']],
+			['ldapUserDisplayName', 'displayName'],
+		]);
+		$this->appConfig->method('getValueBool')->willReturnMap([
+			['core', 'shareapi_allow_share_dialog_user_enumeration', true, $enumerate],
+			['user_ldap', 'partial_search_with_prefix_wildcard', false, $prefixWildcard],
+		]);
+
+		$wholePhrase = "(|(displayName=John D)(displayName=$phrase)(uid=John D)(uid=$phrase))";
+		$separateWords = "(&(|(displayName=$first)(uid=$first))(|(displayName=$last)(uid=$last)))";
+		$this->assertSame("(|$wholePhrase$separateWords)", $this->access->getFilterPartForUserSearch('John D'));
+	}
+
+	public static function simpleUserSearches(): array {
+		return [
+			'empty search' => ['', ['cn', 'uid'], '(|(cn=*)(uid=*))'],
+			'single word' => ['John', ['cn', 'uid'], '(|(cn=John)(cn=John*)(uid=John)(uid=John*))'],
+			'trailing space' => ['John ', ['cn', 'uid'], '(|(cn=John )(cn=John *)(uid=John )(uid=John *))'],
+			'one attribute' => ['John D', ['cn'], '(|(cn=John D)(cn=John D*))'],
+			'fallback attribute' => ['John D', [], '(|(displayName=John D)(displayName=John D*))'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider(methodName: 'simpleUserSearches')]
+	public function testSimpleUserSearch(string $term, array $attributes, string $filter): void {
+		$this->connection->method('__get')->willReturnMap([
+			['ldapAttributesForUserSearch', $attributes],
+			['ldapUserDisplayName', 'displayName'],
+		]);
+		$this->appConfig->method('getValueBool')->willReturnArgument(2);
+		$this->assertSame($filter, $this->access->getFilterPartForUserSearch($term));
+	}
+
 	public function testFetchListOfUsers(): void {
 		$filter = 'objectClass=nextcloudUser';
 		$base = 'ou=zombies,dc=foobar,dc=nextcloud,dc=com';

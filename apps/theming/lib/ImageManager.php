@@ -286,9 +286,16 @@ class ImageManager {
 			if ($newImage !== false) {
 				$this->config->setAppValue('theming', 'logoDimensions', imagesx($newImage) . 'x' . imagesy($newImage));
 			} elseif (str_starts_with($detectedMimeType, 'image/svg')) {
-				$matched = preg_match('/viewbox=["\']\d* \d* (\d*\.?\d*) (\d*\.?\d*)["\']/i', $content, $matches);
+				$number = '(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?';
+				$separator = '(?:\s*,\s*|\s+)';
+				$matched = preg_match(
+					'/\sviewBox\s*=\s*(["\'])\s*[+-]?' . $number . $separator . '[+-]?' . $number
+					. $separator . '(\+?' . $number . ')' . $separator . '(\+?' . $number . ')\s*\1/i',
+					$content,
+					$matches,
+				);
 				if ($matched) {
-					$this->config->setAppValue('theming', 'logoDimensions', $matches[1] . 'x' . $matches[2]);
+					$this->config->setAppValue('theming', 'logoDimensions', $matches[2] . 'x' . $matches[3]);
 				} else {
 					$this->logger->warning('Could not read logo image dimensions to optimize for mail header');
 					$this->config->deleteAppValue('theming', 'logoDimensions');

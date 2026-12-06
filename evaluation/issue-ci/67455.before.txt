@@ -1,0 +1,4 @@
+PASS viewBox=0 0 202 52 mime=image/svg+xml expected=202x52 actual=202x52
+FAIL viewBox=-1 -1 202 52 mime=image/svg+xml expected=202x52 actual=(missing)
+FAIL viewBox=0.5 0 202 52 mime=image/svg+xml expected=202x52 actual=(missing)
+FAIL viewBox=0,0,202,52 mime=image/svg+xml expected=202x52 actual=(missing)

@@ -1,0 +1,3 @@
+PASS query="John" filter="(|(displayName=John)(displayName=John*)(uid=John)(uid=John*))" expected="John Doe,John Wick" actual="John Doe,John Wick"
+PASS query="John " filter="(|(displayName=John )(displayName=John *)(uid=John )(uid=John *))" expected="John Doe,John Wick" actual="John Doe,John Wick"
+FAIL query="John D" filter="(&(|(displayName=John*)(uid=John*))(|(displayName=D*)(uid=D*)))" expected="John Doe" actual=""

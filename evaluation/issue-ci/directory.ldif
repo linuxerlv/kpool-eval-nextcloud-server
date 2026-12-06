@@ -1,0 +1,19 @@
+dn: dc=fixture,dc=test
+objectClass: organization
+objectClass: dcObject
+dc: fixture
+o: Isolated Fixture
+
+dn: uid=jdoe,dc=fixture,dc=test
+objectClass: inetOrgPerson
+uid: jdoe
+cn: John Doe
+sn: Doe
+displayName: John Doe
+
+dn: uid=jwick,dc=fixture,dc=test
+objectClass: inetOrgPerson
+uid: jwick
+cn: John Wick
+sn: Wick
+displayName: John Wick

@@ -1,0 +1,5 @@
+FAIL nullable [] expected=null actual=TypeError
+FAIL preset [] expected=Ascending actual=TypeError
+PASS nullable {"direction":"dEsC"} expected=Descending actual=Descending
+PASS preset {"direction":"asc"} expected=Ascending actual=Ascending
+PASS preset {"direction":"oops"} expected=OCP\AppFramework\Http\InvalidEnumParameterException actual=OCP\AppFramework\Http\InvalidEnumParameterException
